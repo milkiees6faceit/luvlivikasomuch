@@ -66,20 +66,34 @@ function page(i: number, img: HTMLImageElement | undefined, t: number) {
   c.save();
   c.translate(x, 131);
   c.rotate((right ? 1 : -1) * 0.034);
-  box(-78, -67, 161, 145, "#c68e73");
-  box(-80, -70, 160, 145, cream);
-  box(-74, -64, 148, 109, entry.tint);
-  if (img?.naturalWidth) photo(img, -74, -64, 148, 109);
-  else {
-    c.save();
-    c.translate(0, -22);
-    camera(entry.tint);
-    c.restore();
-    label("Скоро здесь будет фото", 0, 15, 11);
-    star(-39, -30, 3, cream);
-    star(37, -14, 2, cream);
+  if (img?.naturalWidth && img.naturalHeight > img.naturalWidth) {
+    const hw = Math.max(
+      66,
+      Math.round((62 * img.naturalWidth) / img.naturalHeight) + 7,
+    );
+    box(2 - hw, -72, hw * 2, 157, "#c68e73");
+    box(-hw, -75, hw * 2, 157, cream);
+    box(5 - hw, -70, hw * 2 - 10, 124, entry.tint);
+    photo(img, 5 - hw, -70, hw * 2 - 10, 124);
+    label(entry.title, 0, 68, 13);
+    star(-hw - 9, -26, 3, "#bf6578");
+    star(hw + 10, 18, 2, "#bf6578");
+  } else {
+    box(-78, -67, 161, 145, "#c68e73");
+    box(-80, -70, 160, 145, cream);
+    box(-74, -64, 148, 109, entry.tint);
+    if (img?.naturalWidth) photo(img, -74, -64, 148, 109);
+    else {
+      c.save();
+      c.translate(0, -22);
+      camera(entry.tint);
+      c.restore();
+      label("Скоро здесь будет фото", 0, 15, 11);
+      star(-39, -30, 3, cream);
+      star(37, -14, 2, cream);
+    }
+    label(entry.title, 0, 60, 14);
   }
-  label(entry.title, 0, 60, 14);
   c.save();
   c.translate(0, -69);
   c.rotate(right ? -0.07 : 0.08);
@@ -133,9 +147,14 @@ export class Photos {
     box(0, 0, 512, 288, "#140e30c9");
     if (this.zoom >= 0) {
       const img = this.images[this.zoom]!;
-      box(31, 13, 450, 232, ink);
-      box(34, 16, 444, 226, cream);
-      photo(img, 39, 21, 434, 216);
+      const width = Math.min(
+        416,
+        R((222 * img.naturalWidth) / img.naturalHeight),
+      );
+      const x = 256 - R(width / 2);
+      box(x - 8, 11, width + 16, 238, ink);
+      box(x - 5, 14, width + 10, 232, cream);
+      photo(img, x, 19, width, 222);
       label(album[this.zoom].title, 256, 266, 16, cream);
       hit(30, 46, 450, 198, close);
     } else {
@@ -202,7 +221,7 @@ export class Photos {
           ? this.images[this.zoom + dir]?.naturalWidth
           : this.spread + dir >= 0 && (this.spread + dir) * 2 < album.length;
       if (!ok) continue;
-      const x = 256 + dir * 68;
+      const x = 256 + dir * (this.zoom >= 0 ? 174 : 68);
       box(x - 22, 249, 44, 31, cream);
       box(x - 20, 251, 40, 27, "#a0385d");
       line(x - dir * 3, 258, x + dir * 4, 264, cream, 2);
