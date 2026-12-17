@@ -27,29 +27,32 @@ function sheet() {
 }
 function pages() {
   c.font = '500 15px "Pixelify Sans"';
-  const lines: string[] = [];
-  for (const paragraph of (message.trim() || "Для тебя…").split("\n")) {
-    let row = "";
-    for (const word of paragraph.split(" ")) {
-      const next = row ? row + " " + word : word;
-      if (c.measureText(next).width <= 300) {
-        row = next;
-        continue;
-      }
-      if (row) lines.push(row);
-      row = "";
-      for (const ch of word) {
-        if (c.measureText(row + ch).width > 300) {
-          lines.push(row);
-          row = "";
-        }
-        row += ch;
-      }
-    }
-    lines.push(row);
-  }
   const result: string[][] = [];
-  for (let i = 0; i < lines.length; i += 6) result.push(lines.slice(i, i + 6));
+  for (const section of (message.trim() || "Для тебя…").split(/\n{2,}/)) {
+    const lines: string[] = [];
+    for (const paragraph of section.split("\n")) {
+      let row = "";
+      for (const word of paragraph.split(" ")) {
+        const next = row ? row + " " + word : word;
+        if (c.measureText(next).width <= 300) {
+          row = next;
+          continue;
+        }
+        if (row) lines.push(row);
+        row = "";
+        for (const ch of word) {
+          if (c.measureText(row + ch).width > 300) {
+            lines.push(row);
+            row = "";
+          }
+          row += ch;
+        }
+      }
+      lines.push(row);
+    }
+    for (let i = 0; i < lines.length; i += 6)
+      result.push(lines.slice(i, i + 6));
+  }
   return result;
 }
 function envelope(t: number, elapsed: number) {
