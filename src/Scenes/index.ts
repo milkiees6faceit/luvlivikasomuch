@@ -1,3 +1,4 @@
+import { Letter } from "./letter";
 import { Online } from "./online";
 import { snow } from "../Locations/winter";
 import Phaser from "phaser";
@@ -55,6 +56,7 @@ type Hit = {
 export default class Story extends Phaser.Scene {
   mode: Mode = "menu";
   chat = new Online();
+  letter?: Letter;
   t = 0;
   age = 0;
   selection = 0;
@@ -113,8 +115,7 @@ export default class Story extends Phaser.Scene {
       let hit = find(e);
       if (hit) hit.run();
       else if (this.mode === "play" && this.ch.id === "online") this.advance();
-      else if (["dialogue", "memory", "ending"].includes(this.mode))
-        this.advance();
+      else if (["dialogue", "memory"].includes(this.mode)) this.advance();
     };
     canvas.onpointermove = (e) => {
       if (e.pointerType === "mouse") {
@@ -137,6 +138,7 @@ export default class Story extends Phaser.Scene {
       this.keys.delete(e.code);
     };
     window.onkeydown = (e) => {
+      if (document.querySelector(".reply")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       unlock();
       const k = e.code;
@@ -144,6 +146,10 @@ export default class Story extends Phaser.Scene {
       if (e.repeat) return;
       if (k === "Escape") {
         this.back();
+        return;
+      }
+      if (this.mode === "ending" && ["ArrowLeft", "ArrowRight"].includes(k)) {
+        this.letter?.turn(k === "ArrowRight" ? 1 : -1);
         return;
       }
       const n = this.hits.filter((h) => h.index !== undefined).length;
@@ -169,7 +175,8 @@ export default class Story extends Phaser.Scene {
     ding();
   }
   back() {
-    if (this.mode === "play") this.setMode("pause");
+    if (this.mode === "ending") this.setMode(this.replay ? "album" : "menu");
+    else if (this.mode === "play") this.setMode("pause");
     else if (this.mode === "pause") this.setMode("play");
     else if (["settings", "album", "confirm"].includes(this.mode))
       this.setMode("menu");
@@ -194,7 +201,13 @@ export default class Story extends Phaser.Scene {
     if (!save.album.includes(this.ch.id)) save.album.push(this.ch.id);
     if (!this.replay) save.chapter = chapters[this.chapter + 1]?.id || "";
     write();
-    this.setMode(this.chapter === chapters.length - 1 ? "ending" : "memory");
+    if (this.chapter === chapters.length - 1) this.showLetter();
+    else this.setMode("memory");
+  }
+  showLetter() {
+    this.letter = new Letter();
+    this.dir = 0;
+    this.setMode("ending");
   }
   advance() {
     if (this.mode === "play") {
@@ -220,8 +233,7 @@ export default class Story extends Phaser.Scene {
     } else if (this.mode === "memory" && this.age > 0.4) {
       if (this.replay) this.setMode("album");
       else this.start(this.chapter + 1);
-    } else if (this.mode === "ending" && this.age > 0.5)
-      this.setMode(this.replay ? "album" : "menu");
+    } else if (this.mode === "ending" && this.age > 0.35) this.letter?.action();
   }
   row(
     i: number,
@@ -309,6 +321,9 @@ export default class Story extends Phaser.Scene {
       this.row(3, "Назад", 155, 221, () => this.back());
     } else if (this.mode === "album") {
       text("Воспоминания", 256, 51, 19, pink, true);
+      const unlocked = save.album.includes(chapters[chapters.length - 1].id);
+      const count = chapters.length + Number(unlocked);
+      const gap = Math.min(28, 146 / count);
       chapters.forEach((ch, i) => {
         const ok =
           save.album.includes(ch.id) ||
@@ -317,13 +332,29 @@ export default class Story extends Phaser.Scene {
           i,
           ok ? ch.title : "• • •",
           154,
-          81 + i * Math.min(29, 133 / chapters.length),
+          77 + i * gap,
           () => this.start(i, true),
           ok,
-          Math.min(29, 133 / chapters.length),
+          gap,
         );
       });
-      this.row(chapters.length, "Назад", 154, 226, () => this.back());
+      if (unlocked)
+        this.row(
+          chapters.length,
+          "Письмо Ливике",
+          154,
+          77 + chapters.length * gap,
+          () => {
+            this.chapter = chapters.length - 1;
+            this.replay = true;
+            this.x = this.ch.meetX! - 21;
+            this.cam = 404;
+            this.showLetter();
+          },
+          true,
+          gap,
+        );
+      this.row(count, "Назад", 154, 235, () => this.back());
     } else {
       text("Начать заново?", 256, 80, 20, pink, true);
       text("Воспоминания сохранятся", 256, 110, 14, cream, true);
@@ -525,6 +556,14 @@ export default class Story extends Phaser.Scene {
       }
       text(row, 37, y);
       star(472, 265 + sin(this.t * 4), 2, pink);
+    } else if (this.mode === "ending") {
+      this.letter?.draw(
+        this.t,
+        dt,
+        this.age,
+        (x, y, w, h, run) => this.hits.push({ x, y, w, h, run }),
+        () => this.back(),
+      );
     } else if (this.mode !== "embrace") {
       this.result();
     }
@@ -535,11 +574,7 @@ export default class Story extends Phaser.Scene {
     heart(240, 65, 4);
     text(this.ch.title, 256, 108, 23, cream, true);
     text(
-      this.mode === "ending"
-        ? "Вернуться в меню"
-        : this.replay
-          ? "К воспоминаниям"
-          : "Воспоминание открыто   >",
+      this.replay ? "К воспоминаниям" : "Воспоминание открыто   >",
       256,
       245,
       15,
