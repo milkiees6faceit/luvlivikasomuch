@@ -20,6 +20,12 @@
     "kiss": true
   },
   {
+    "id": "online",
+    "title": "Всегда на связи",
+    "place": "online",
+    "music": [52, 59, 64, 67, 71, 74, 76]
+  },
+  {
     "id": "ours",
     "title": "Наше любимое место",
     "place": "path",
