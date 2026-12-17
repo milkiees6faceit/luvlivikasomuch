@@ -4,42 +4,39 @@
     "title": "Первое свидание",
     "place": "river",
     "music": [50, 57, 62, 65, 69, 72, 74],
-    "objects": [
-      [222, "Послушай Реут", "water"],
-      [450, "Рассмотри мост", "bridge"],
-      [714, "Подойди к ней", "date"]
-    ]
+    "meetX": 714,
+    "outfit": "hoodie",
+    "dialogue": "date",
+    "kiss": false
   },
   {
     "id": "kiss",
     "title": "Первый поцелуй",
     "place": "yard",
     "music": [48, 55, 60, 64, 67, 71, 72],
-    "objects": [
-      [210, "Зажги фонарь", "light"],
-      [478, "Найди лавочку", "bench"],
-      [706, "Сядь рядом", "kiss"]
-    ]
+    "meetX": 706,
+    "outfit": "coat",
+    "dialogue": "kiss",
+    "kiss": true
   },
   {
     "id": "ours",
     "title": "Наше любимое место",
     "place": "path",
     "music": [53, 60, 65, 69, 72, 76, 77],
-    "objects": [
-      [204, "Рассмотри перила", "rail"],
-      [450, "Посмотри вдаль", "view"],
-      [704, "Остановись рядом", "ours"]
-    ]
+    "meetX": 704,
+    "outfit": "denim",
+    "dialogue": "ours",
+    "kiss": true
   },
   {
     "id": "stars",
     "title": "Под звёздами",
     "place": "sky",
     "music": [45, 52, 60, 64, 67, 69, 76],
-    "objects": [
-      [267, "Загадай желание", "wish"],
-      [676, "Открой письмо", "letter"]
-    ]
+    "meetX": 676,
+    "outfit": "dress",
+    "dialogue": "letter",
+    "kiss": false
   }
 ]

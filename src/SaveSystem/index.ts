@@ -1,7 +1,6 @@
 const key = "our-story:1";
 const defaults = {
   chapter: "",
-  step: 0,
   album: [] as string[],
   music: true,
   sound: true,
