@@ -1,3 +1,4 @@
+import { Photos } from "./photos";
 import { published, refresh, offline } from "../SaveSystem/mail";
 import { Letter } from "./letter";
 import { Online } from "./online";
@@ -37,6 +38,7 @@ function frame(x: number, y: number, w: number, h: number) {
 }
 type Mode =
   | "menu"
+  | "photos"
   | "album"
   | "settings"
   | "play"
@@ -57,6 +59,7 @@ type Hit = {
 export default class Story extends Phaser.Scene {
   mode: Mode = "menu";
   chat = new Online();
+  photos = new Photos();
   letter?: Letter;
   fromMenu = false;
   t = 0;
@@ -100,6 +103,7 @@ export default class Story extends Phaser.Scene {
         ({ x, y, w, h }) => u >= x && u < x + w && v >= y && v < y + h,
       );
     };
+    let swipe: { id: number; x: number; y: number } | undefined;
     canvas.onpointerdown = (e) => {
       e.preventDefault();
       unlock();
@@ -114,6 +118,10 @@ export default class Story extends Phaser.Scene {
         this.moves.set(e.pointerId, x < 68 ? -1 : 1);
         return;
       }
+      if (this.mode === "photos" && y > 50 && y < 238) {
+        swipe = { id: e.pointerId, x, y };
+        return;
+      }
       let hit = find(e);
       if (hit) hit.run();
       else if (this.mode === "play" && this.ch.id === "online") this.advance();
@@ -126,12 +134,22 @@ export default class Story extends Phaser.Scene {
         if (hit?.index !== undefined) this.selection = hit.index;
       }
     };
-    canvas.onlostpointercapture =
-      canvas.onpointercancel =
-      canvas.onpointerup =
-        (e) => {
-          this.moves.delete(e.pointerId);
-        };
+    canvas.onpointerup = (e) => {
+      this.moves.delete(e.pointerId);
+      if (this.mode === "photos" && swipe?.id === e.pointerId) {
+        const [x, y] = point(e),
+          dx = x - swipe.x;
+        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(y - swipe.y))
+          this.photos.turn(dx < 0 ? 1 : -1, this.t);
+        else if (Math.abs(dx) < 10 && Math.abs(y - swipe.y) < 10)
+          find(e)?.run();
+        swipe = undefined;
+      }
+    };
+    canvas.onlostpointercapture = canvas.onpointercancel = (e) => {
+      this.moves.delete(e.pointerId);
+      if (swipe?.id === e.pointerId) swipe = undefined;
+    };
     window.onblur = () => {
       this.keys.clear();
       this.moves.clear();
@@ -148,6 +166,12 @@ export default class Story extends Phaser.Scene {
       if (e.repeat) return;
       if (k === "Escape") {
         this.back();
+        return;
+      }
+      if (this.mode === "photos") {
+        if (["ArrowLeft", "KeyA"].includes(k)) this.photos.turn(-1, this.t);
+        if (["ArrowRight", "KeyD", "Enter", "KeyE", "Space"].includes(k))
+          this.photos.turn(1, this.t);
         return;
       }
       if (this.mode === "ending" && ["ArrowLeft", "ArrowRight"].includes(k)) {
@@ -177,6 +201,14 @@ export default class Story extends Phaser.Scene {
     ding();
   }
   back() {
+    if (this.mode === "photos") {
+      if (this.photos.zoom >= 0) this.photos.zoom = -1;
+      else {
+        this.setMode("menu");
+        this.selection = 3;
+      }
+      return;
+    }
     if (this.mode === "ending")
       this.setMode(this.replay && !this.fromMenu ? "album" : "menu");
     else if (this.mode === "play") this.setMode("pause");
@@ -246,7 +278,7 @@ export default class Story extends Phaser.Scene {
     y: number,
     run: () => void,
     enabled = true,
-    h = 29,
+    h = 28,
   ) {
     const on = this.selection === i;
     if (on) heart(x - 25 + sin(this.t * 4), y - 7, 2);
@@ -264,6 +296,15 @@ export default class Story extends Phaser.Scene {
   }
   menu() {
     paint(locations.river, this.t, 0, true);
+    if (this.mode === "photos") {
+      this.photos.draw(
+        this.t,
+        this.age,
+        (x, y, w, h, run) => this.hits.push({ x, y, w, h, run }),
+        () => this.back(),
+      );
+      return;
+    }
     const g = c.createLinearGradient(0, 0, 320, 0);
     g.addColorStop(0, "#160e2ace");
     g.addColorStop(0.45, "#211131a6");
@@ -273,15 +314,15 @@ export default class Story extends Phaser.Scene {
     if (this.mode === "menu") {
       if (!document.hidden) void refresh();
       if (published)
-        this.row(4, "От Ливики", 93, 257, () => {
+        this.row(5, "От Ливики", 93, 266, () => {
           this.chapter = chapters.length - 1;
           this.replay = true;
           this.x = this.ch.meetX! - 21;
           this.cam = 404;
           this.showLetter(true);
         });
-      else if (offline) text("Почта недоступна", 93, 258, 12);
-      else if (this.selection > 3) this.selection = 0;
+      else if (offline) text("Почта недоступна", 93, 269, 12);
+      else if (this.selection > 4) this.selection = 0;
 
       c.font = '28px "Press Start 2P"';
       c.textAlign = "left";
@@ -301,19 +342,24 @@ export default class Story extends Phaser.Scene {
       box(49, 100, 95, 1, "#e4a3a7");
       box(184, 100, 95, 1, "#e4a3a7");
       heart(156, 93, 2);
-      this.row(0, "Начать историю", 93, 137, () =>
+      this.row(0, "Начать историю", 93, 126, () =>
         this.available ? this.setMode("confirm") : this.start(0),
       );
       this.row(
         1,
         "Продолжить",
         93,
-        167,
+        154,
         () => this.start(chapters.findIndex((ch) => ch.id === save.chapter)),
         this.available,
       );
-      this.row(2, "Воспоминания", 93, 197, () => this.setMode("album"));
-      this.row(3, "Настройки", 93, 227, () => this.setMode("settings"));
+      this.row(2, "Воспоминания", 93, 182, () => this.setMode("album"));
+      this.row(3, "Альбом", 93, 210, () => {
+        this.photos.spread = 0;
+        this.photos.turnAt = -1;
+        this.setMode("photos");
+      });
+      this.row(4, "Настройки", 93, 238, () => this.setMode("settings"));
       return;
     }
     frame(106, 27, 300, 234);
@@ -620,7 +666,9 @@ export default class Story extends Phaser.Scene {
     this.t += dt;
     this.age += dt;
     this.hits = [];
-    const menu = ["menu", "album", "settings", "confirm"].includes(this.mode);
+    const menu = ["menu", "photos", "album", "settings", "confirm"].includes(
+      this.mode,
+    );
     if (menu) this.menu();
     else this.world(dt);
     if (!persistent) text("Сохранение недоступно", 256, 7, 10, pink, true);

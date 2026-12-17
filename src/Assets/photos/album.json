@@ -1,0 +1,26 @@
+[
+  {
+    "file": "meeting.jpg",
+    "title": "Первая встреча",
+    "tint": "#f4c4bf",
+    "tape": "#e8858c"
+  },
+  {
+    "file": "date.jpg",
+    "title": "Первое свидание",
+    "tint": "#c4c8eb",
+    "tape": "#9994d4"
+  },
+  {
+    "file": "place.jpg",
+    "title": "Любимое место",
+    "tint": "#a9d5cc",
+    "tape": "#5eafa6"
+  },
+  {
+    "file": "happy.jpg",
+    "title": "Счастливый момент",
+    "tint": "#ffda9d",
+    "tape": "#ed9962"
+  }
+]
