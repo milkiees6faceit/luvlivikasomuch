@@ -63,6 +63,13 @@ function page(i: number, img: HTMLImageElement | undefined, t: number) {
     );
   for (let y = 52; y < 223; y += 8)
     for (let u = 0; u < 22; u++) box(x - 86 + u * 8, y, 1, 1, "#e6bc91");
+  if (!entry) {
+    heart(x - 20, 100 + sin(t * 2) * 2, 5);
+    star(x - 39, 105, 3, "#bf6578");
+    star(x + 36, 123, 2, "#bf6578");
+    label("Артём и Ливика", x, 155, 16);
+    return;
+  }
   c.save();
   c.translate(x, 131);
   c.rotate((right ? 1 : -1) * 0.034);

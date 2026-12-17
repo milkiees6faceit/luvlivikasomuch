@@ -22,5 +22,11 @@
     "title": "Счастливый момент",
     "tint": "#ffda9d",
     "tape": "#ed9962"
+  },
+  {
+    "file": "sweet.webp",
+    "title": "Милый момент",
+    "tint": "#f3b6bf",
+    "tape": "#e08799"
   }
 ]
