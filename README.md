@@ -21,3 +21,7 @@
 4. После изменений пересоберите проект. Порядок записей определяет маршрут. При изменении структуры сохраняйте прежние id для совместимости с альбомом.
 
 Графика рисуется на Canvas в Phaser 3. Музыка и эффекты синтезируются через Web Audio. Шрифты Pixelify Sans и Press Start 2P поставляются через Fontsource по SIL OFL.
+
+## GitHub Pages
+
+Игра доступна по адресу https://milkiees6faceit.github.io/luvlivikasomuch/. Источник публикации — ветка main, каталог / (root). Исходный HTML находится в app/index.html. После изменений выполните `npm run pages` и включите обновлённые index.html и game-assets в тот же коммит. Сборка для Vercel по-прежнему использует `npm run build` и каталог dist.

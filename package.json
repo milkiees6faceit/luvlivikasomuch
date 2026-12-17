@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pages": "npm run build && node scripts/pages.mjs"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "^5.3.1",
