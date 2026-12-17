@@ -1,3 +1,4 @@
+import { published, refresh, offline } from "../SaveSystem/mail";
 import { Letter } from "./letter";
 import { Online } from "./online";
 import { snow } from "../Locations/winter";
@@ -57,6 +58,7 @@ export default class Story extends Phaser.Scene {
   mode: Mode = "menu";
   chat = new Online();
   letter?: Letter;
+  fromMenu = false;
   t = 0;
   age = 0;
   selection = 0;
@@ -175,7 +177,8 @@ export default class Story extends Phaser.Scene {
     ding();
   }
   back() {
-    if (this.mode === "ending") this.setMode(this.replay ? "album" : "menu");
+    if (this.mode === "ending")
+      this.setMode(this.replay && !this.fromMenu ? "album" : "menu");
     else if (this.mode === "play") this.setMode("pause");
     else if (this.mode === "pause") this.setMode("play");
     else if (["settings", "album", "confirm"].includes(this.mode))
@@ -204,8 +207,9 @@ export default class Story extends Phaser.Scene {
     if (this.chapter === chapters.length - 1) this.showLetter();
     else this.setMode("memory");
   }
-  showLetter() {
-    this.letter = new Letter();
+  showLetter(fromMenu = false) {
+    this.fromMenu = fromMenu;
+    this.letter = new Letter(fromMenu ? published : null);
     this.dir = 0;
     this.setMode("ending");
   }
@@ -267,6 +271,18 @@ export default class Story extends Phaser.Scene {
     c.fillStyle = g;
     c.fillRect(0, 0, 320, 288);
     if (this.mode === "menu") {
+      if (!document.hidden) void refresh();
+      if (published)
+        this.row(4, "От Ливики", 93, 257, () => {
+          this.chapter = chapters.length - 1;
+          this.replay = true;
+          this.x = this.ch.meetX! - 21;
+          this.cam = 404;
+          this.showLetter(true);
+        });
+      else if (offline) text("Почта недоступна", 93, 258, 12);
+      else if (this.selection > 3) this.selection = 0;
+
       c.font = '28px "Press Start 2P"';
       c.textAlign = "left";
       c.textBaseline = "middle";
