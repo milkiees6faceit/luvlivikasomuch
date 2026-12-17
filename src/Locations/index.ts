@@ -1,3 +1,4 @@
+import { park, snow, fireworks } from "./winter";
 import {
   c,
   use,
@@ -225,6 +226,13 @@ export function paint(
   p.sky.forEach((v, i) => grad.addColorStop([0, 0.46, 0.76, 1][i], v));
   c.fillStyle = grad;
   c.fillRect(0, 0, 512, 288);
+  if (key === "winter") {
+    fireworks(t);
+    layer("town", -cam * 0.24, skyline);
+    layer("winter", -cam, park);
+    snow(t, cam);
+    return;
+  }
   for (let i = 0; i < (night ? 400 : 135); i++) {
     let x = rnd(530) - cam * 0.04,
       y = rnd(night ? 140 : 84);

@@ -1,3 +1,4 @@
+import { snow } from "../Locations/winter";
 import Phaser from "phaser";
 import { paint, locations } from "../Locations";
 import { person } from "../Characters";
@@ -5,7 +6,7 @@ import { save, write, persistent } from "../SaveSystem";
 import { unlock, ding, audio } from "../Audio";
 import { read } from "../Dialogue";
 import chapters from "../Story/chapters.json";
-import { use, c, star, heart, box, glow, R, sin } from "../Assets/pixel";
+import { line, use, c, star, heart, box, glow, R, sin } from "../Assets/pixel";
 const cream = "#fff3cf",
   pink = "#ff94af",
   ink = "#171128";
@@ -338,7 +339,8 @@ export default class Story extends Phaser.Scene {
       this.line = 0;
       this.setMode("dialogue");
     }
-    if (this.mode === "embrace" && this.age > 2.3) this.finish();
+    const winter = this.ch.place === "winter";
+    if (this.mode === "embrace" && this.age > (winter ? 5 : 2.3)) this.finish();
     const cinema = this.mode !== "play" && this.mode !== "pause";
     const goal = Phaser.Math.Clamp(this.x - (cinema ? 239 : 173), 0, 404);
     this.cam =
@@ -346,47 +348,92 @@ export default class Story extends Phaser.Scene {
     paint(place, this.t, this.cam, false, true);
     const ax = this.x - this.cam,
       bx = last - this.cam;
-    if (cinema) {
-      glow(bx - 10, 177, 63, "#ff976f4b");
-      if (this.age > 0.45) heart(bx - 18, 139 + sin(this.t * 3) * 2, 2);
+    if (winter) {
+      const center = (ax + bx) / 2;
+      const zoom = cinema
+        ? this.mode === "dialogue"
+          ? Math.min(1, this.age / 0.65)
+          : 1
+        : 0;
+      const size = 1.5 + zoom;
+      const pose =
+        this.mode === "embrace" ? this.age : this.mode === "ending" ? 5 : 0;
+      const ease = (n: number) =>
+        Phaser.Math.Easing.Sine.InOut(Phaser.Math.Clamp(n, 0, 1));
+      const hug = ease(pose / 0.9);
+      const kiss = ease((pose - 2.1) / 0.75) * ease((4.65 - pose) / 0.6);
+      const gap = (7 - 1.3 * hug - 0.8 * kiss) * size;
+      const left = cinema ? center - gap : ax,
+        right = cinema ? center + gap : bx;
+      const y = 213 - zoom * 6;
+      person(
+        left,
+        y,
+        false,
+        this.t,
+        this.dir,
+        false,
+        size,
+        "winter",
+        kiss > 0.8,
+      );
+      person(right, y, true, this.t, 0, false, size, "winter", kiss > 0.8);
+      if (hug > 0) {
+        for (const sign of [-1, 1]) {
+          const x = sign === 1 ? left : right;
+          const shoulder = y - (sign === 1 ? 14 : 12) * size;
+          const reach = x + sign * gap * 1.6 * hug;
+          const end = shoulder + (1 - hug) * 14 + sign * 3;
+          line(x - 3, shoulder, reach - 3, end, "#070913", 8);
+          line(x - 2, shoulder + 1, reach - 2, end + 1, "#303340", 5);
+          box(reach - 2, end + 1, 5, 5, "#ffc097");
+        }
+        if (pose > 2.55) heart(center - 8, 118 + sin(this.t * 3) * 2, 2);
+      }
+      snow(this.t, this.cam, true);
+    } else {
+      if (cinema) {
+        glow(bx - 10, 177, 63, "#ff976f4b");
+        if (this.age > 0.45) heart(bx - 18, 139 + sin(this.t * 3) * 2, 2);
+      }
+      const seated = cinema && this.ch.id === "kiss";
+      const y = seated ? 201 : 213;
+      const embrace = this.mode === "embrace";
+      const lean = embrace
+        ? Phaser.Math.Easing.Sine.InOut(
+            Phaser.Math.Clamp(Math.min(this.age, 2.3 - this.age) / 0.65, 0, 1),
+          )
+        : 0;
+      person(
+        ax + lean * 3,
+        y,
+        false,
+        this.t,
+        this.dir,
+        false,
+        1.5,
+        "",
+        lean > 0.85,
+      );
+      person(
+        bx - lean * 3,
+        y,
+        true,
+        this.t,
+        0,
+        false,
+        1.5,
+        this.ch.outfit,
+        lean > 0.85,
+      );
     }
-    const seated = cinema && this.ch.id === "kiss";
-    const y = seated ? 201 : 213;
-    const embrace = this.mode === "embrace";
-    const lean = embrace
-      ? Phaser.Math.Easing.Sine.InOut(
-          Phaser.Math.Clamp(Math.min(this.age, 2.3 - this.age) / 0.65, 0, 1),
-        )
-      : 0;
-    person(
-      ax + lean * 3,
-      y,
-      false,
-      this.t,
-      this.dir,
-      false,
-      1.5,
-      "",
-      lean > 0.85,
-    );
-    person(
-      bx - lean * 3,
-      y,
-      true,
-      this.t,
-      0,
-      false,
-      1.5,
-      this.ch.outfit,
-      lean > 0.85,
-    );
     if (!cinema && bx < 490) text("Ливика", bx, 158, 13, cream, true);
-    if (embrace) {
+    if (this.mode === "embrace") {
       for (let i = 0; i < 3; i++) {
-        const t = this.age - 0.4 - i * 0.28;
+        const t = this.age - (winter ? 2.6 : 0.4) - i * 0.28;
         if (t > 0 && t < 1.35) {
           c.globalAlpha = Math.min(1, (1.35 - t) * 3);
-          heart(bx - 15 + (i - 1) * t * 24, 147 - t * 39);
+          heart(bx - 15 + (i - 1) * t * 24, (winter ? 120 : 147) - t * 39);
           c.globalAlpha = 1;
         }
       }
@@ -395,12 +442,6 @@ export default class Story extends Phaser.Scene {
       const k = Math.min(1, this.age * 1.8);
       box(0, 0, 512, 16 * k, ink);
       if (this.mode === "dialogue") box(0, 288 - 6 * k, 512, 6 * k, ink);
-      if (this.ch.id === "stars") {
-        for (let j = 0; j < 5; j++) {
-          const d = ((this.age + j * 0.64) % 3.2) * 104;
-          if (d < 180) star(95 + j * 78 - d * 0.32, 30 + d * 0.5, 1, pink);
-        }
-      }
     }
     if (this.mode === "pause") {
       frame(131, 68, 250, 152);
@@ -478,14 +519,7 @@ export default class Story extends Phaser.Scene {
       box(0, 0, 512, 288, "#140f2a72");
       glow(256, 80, 55, "#fa708654");
       heart(240, 65, 4);
-      text(
-        this.mode === "ending" ? "Our Story" : this.ch.title,
-        256,
-        122,
-        23,
-        cream,
-        true,
-      );
+      text(this.ch.title, 256, 108, 23, cream, true);
       text(
         this.mode === "ending"
           ? "Вернуться в меню"

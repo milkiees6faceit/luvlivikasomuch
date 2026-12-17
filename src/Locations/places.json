@@ -17,10 +17,10 @@
     "art": "pipes",
     "caption": "Бельцы"
   },
-  "sky": {
-    "sky": ["#090c28", "#231c57", "#483e87", "#c67eaf"],
+  "winter": {
+    "sky": ["#0a1742", "#343c79", "#996998", "#ffbcac"],
     "sun": [376, 62],
-    "art": "stars",
-    "caption": "Эпилог"
+    "art": "winter",
+    "caption": "Новогодняя ночь"
   }
 }

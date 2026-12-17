@@ -31,12 +31,12 @@
   },
   {
     "id": "stars",
-    "title": "Под звёздами",
-    "place": "sky",
-    "music": [45, 52, 60, 64, 67, 69, 76],
+    "title": "С Новым годом!",
+    "place": "winter",
+    "music": [48, 55, 64, 67, 72, 74, 79],
     "meetX": 676,
-    "outfit": "dress",
-    "dialogue": "letter",
-    "kiss": false
+    "outfit": "winter",
+    "dialogue": "newYear",
+    "kiss": true
   }
 ]
